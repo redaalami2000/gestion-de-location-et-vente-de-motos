@@ -1,0 +1,23 @@
+@model GestionMotos.ViewModels.Client.ClientFormViewModel
+@{
+    ViewData["Title"] = "Modifier le client";
+    ViewData["Subtitle"] = "Mettre à jour les informations du client";
+}
+<div class="page-card">
+    <div class="page-card-header">
+        <h2><i class="bi bi-person-gear me-2 text-primary"></i>Modifier le client</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+    </div>
+    <div class="page-card-body">
+        <form asp-action="Edit" asp-route-id="@Model.IdClient" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="IdClient" />
+            <partial name="_Form" model="Model" />
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Enregistrer les modifications</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

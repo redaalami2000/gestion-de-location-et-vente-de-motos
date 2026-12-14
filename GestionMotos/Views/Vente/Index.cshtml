@@ -1,0 +1,67 @@
+@model GestionMotos.ViewModels.Vente.VenteListViewModel
+@using GestionMotos.Models
+@{
+    ViewData["Title"] = "Ventes";
+    ViewData["Subtitle"] = "Gestion des ventes de motos";
+    string StatutBadge(StatutVente s) => s switch {
+        StatutVente.Confirmee => "badge-soft-success",
+        StatutVente.Annulee => "badge-soft-danger",
+        _ => "badge-soft-secondary"
+    };
+}
+<div class="page-card mb-4">
+    <div class="page-card-header">
+        <div><h2><i class="bi bi-receipt-cutoff me-2 text-primary"></i>Liste des ventes</h2></div>
+        @if (User.IsInRole("Administrateur") || User.IsInRole("Gestionnaire"))
+        {
+            <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nouvelle vente</a>
+        }
+    </div>
+    <div class="page-card-body border-bottom">
+        <form method="get" class="filters-bar">
+            <div class="filter-group flex-grow-1">
+                <label class="form-label">Recherche</label>
+                <input type="text" name="Recherche" value="@Model.Recherche" class="form-control" placeholder="Client, moto, chassis..." />
+            </div>
+            <div class="filter-group">
+                <label class="form-label">Statut</label>
+                <select name="Statut" class="form-select">
+                    <option value="">Tous</option>
+                    @foreach (StatutVente s in Enum.GetValues(typeof(StatutVente))) { <option value="@s" selected="@(Model.Statut == s)">@s</option> }
+                </select>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-navy"><i class="bi bi-search me-1"></i>Filtrer</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Réinitialiser</a>
+            </div>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-app">
+            <thead><tr><th>#</th><th>Client</th><th>Moto</th><th>Date</th><th>Montant final</th><th>Payé</th><th>Solde</th><th>Statut</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+            @if (!Model.Ventes.Any())
+            {
+                <tr><td colspan="9"><div class="empty-state"><i class="bi bi-receipt"></i><div>Aucune vente trouvée.</div></div></td></tr>
+            }
+            else
+            {
+                foreach (var v in Model.Ventes)
+                {
+                    <tr>
+                        <td>#@v.IdVente</td>
+                        <td class="fw-semibold">@v.Client</td>
+                        <td>@v.Moto</td>
+                        <td>@v.DateVente.ToString("dd/MM/yyyy")</td>
+                        <td class="text-money">@v.MontantFinal.ToString("N2") DH</td>
+                        <td class="text-money">@v.MontantPaye.ToString("N2") DH</td>
+                        <td class="text-money @(v.Solde > 0 ? "text-danger" : "text-success")">@v.Solde.ToString("N2") DH</td>
+                        <td><span class="badge-status @StatutBadge(v.Statut)">@v.Statut</span></td>
+                        <td class="text-end"><a asp-action="Details" asp-route-id="@v.IdVente" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a></td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,22 @@
+@model GestionMotos.ViewModels.Reservation.ReservationFormViewModel
+@{
+    ViewData["Title"] = "Nouvelle réservation";
+    ViewData["Subtitle"] = "Créer une réservation de moto";
+}
+<div class="page-card">
+    <div class="page-card-header">
+        <h2><i class="bi bi-calendar-plus me-2 text-primary"></i>Créer une réservation</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+    </div>
+    <div class="page-card-body">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <partial name="_Form" model="Model" />
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

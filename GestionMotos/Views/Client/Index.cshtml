@@ -1,0 +1,88 @@
+﻿@model GestionMotos.ViewModels.Client.ClientListViewModel
+@{
+    ViewData["Title"] = "Clients";
+    ViewData["Subtitle"] = "Gestion des clients";
+}
+
+<div class="page-card mb-4">
+    <div class="page-card-header">
+        <div><h2><i class="bi bi-people-fill me-2 text-primary"></i>Liste des clients</h2></div>
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Ajouter un client</a>
+    </div>
+    <div class="page-card-body border-bottom">
+        <form method="get" class="filters-bar">
+            <div class="filter-group flex-grow-1">
+                <label class="form-label">Recherche</label>
+                <input type="text" name="Recherche" value="@Model.Recherche" class="form-control" placeholder="Nom, prénom, CIN, téléphone..." />
+            </div>
+            <div class="filter-group">
+                <label class="form-label">Archives</label>
+                <select name="AfficherArchives" class="form-select">
+                    <option value="false" selected="@(!Model.AfficherArchives)">Actifs</option>
+                    <option value="true" selected="@(Model.AfficherArchives)">Archivés</option>
+                </select>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-navy"><i class="bi bi-search me-1"></i>Filtrer</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Réinitialiser</a>
+            </div>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-app">
+            <thead>
+                <tr>
+                    <th>Client</th>
+                    <th>CIN</th>
+                    <th>Téléphone</th>
+                    <th>E-mail</th>
+                    <th>Inscription</th>
+                    <th>Locations</th>
+                    <th>Ventes</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (!Model.Clients.Any())
+            {
+                <tr><td colspan="8"><div class="empty-state"><i class="bi bi-people"></i><div>Aucun client trouvé.</div></div></td></tr>
+            }
+            else
+            {
+                foreach (var c in Model.Clients)
+                {
+                    <tr>
+                        <td class="fw-semibold">@c.NomComplet</td>
+                        <td>@c.CIN</td>
+                        <td>@c.Telephone</td>
+                        <td>@(c.Email ?? "-")</td>
+                        <td>@c.DateInscription.ToString("dd/MM/yyyy")</td>
+                        <td>@c.NbLocations</td>
+                        <td>@c.NbVentes</td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                                <a asp-action="Details" asp-route-id="@c.IdClient" class="btn btn-sm btn-outline-secondary btn-icon" title="Détails"><i class="bi bi-eye"></i></a>
+                                <a asp-action="Edit" asp-route-id="@c.IdClient" class="btn btn-sm btn-outline-primary btn-icon" title="Modifier"><i class="bi bi-pencil"></i></a>
+                                @if (!c.EstArchive)
+                                {
+                                    <form asp-action="Archiver" asp-route-id="@c.IdClient" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger btn-icon" title="Archiver" onclick="return confirm('Archiver ce client ?');"><i class="bi bi-archive"></i></button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="Restaurer" asp-route-id="@c.IdClient" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-success btn-icon" title="Restaurer" onclick="return confirm('Restaurer ce client ?');"><i class="bi bi-arrow-counterclockwise"></i></button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

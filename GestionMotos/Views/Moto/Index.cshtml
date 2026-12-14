@@ -1,0 +1,169 @@
+@model GestionMotos.ViewModels.Moto.MotoListViewModel
+@using GestionMotos.Models
+@{
+    ViewData["Title"] = "Motos";
+    ViewData["Subtitle"] = "Gestion du parc de motos";
+}
+
+<div class="page-card mb-4">
+    <div class="page-card-header">
+        <div>
+            <h2><i class="bi bi-bicycle me-2 text-primary"></i>Liste des motos</h2>
+        </div>
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Ajouter une moto</a>
+    </div>
+    <div class="page-card-body border-bottom">
+        <form method="get" class="filters-bar">
+            <div class="filter-group flex-grow-1">
+                <label class="form-label">Recherche</label>
+                <input type="text" name="Recherche" value="@Model.Recherche" class="form-control" placeholder="Marque, modèle, immatriculation, châssis..." />
+            </div>
+            <div class="filter-group">
+                <label class="form-label">Statut technique</label>
+                <select name="StatutTechnique" class="form-select">
+                    <option value="">Tous</option>
+                    @foreach (StatutTechnique s in Enum.GetValues(typeof(StatutTechnique)))
+                    {
+                        <option value="@s" selected="@(Model.StatutTechnique == s)">@s</option>
+                    }
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="form-label">Location</label>
+                <select name="DisponibleLocation" class="form-select">
+                    <option value="">Tous</option>
+                    <option value="true" selected="@(Model.DisponibleLocation == true)">Disponible</option>
+                    <option value="false" selected="@(Model.DisponibleLocation == false)">Non disponible</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="form-label">Vente</label>
+                <select name="DisponibleVente" class="form-select">
+                    <option value="">Tous</option>
+                    <option value="true" selected="@(Model.DisponibleVente == true)">Disponible</option>
+                    <option value="false" selected="@(Model.DisponibleVente == false)">Non disponible</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="form-label">Archives</label>
+                <select name="AfficherArchives" class="form-select">
+                    <option value="false" selected="@(!Model.AfficherArchives)">Actives</option>
+                    <option value="true" selected="@(Model.AfficherArchives)">Archivées</option>
+                </select>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-navy"><i class="bi bi-search me-1"></i>Filtrer</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Réinitialiser</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-app">
+            <thead>
+                <tr>
+                    <th>Moto</th>
+                    <th>Immatriculation</th>
+                    <th>N° Châssis</th>
+                    <th>Année</th>
+                    <th>Location/jour</th>
+                    <th>Prix vente</th>
+                    <th>Statut</th>
+                    <th>Dispo.</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (!Model.Motos.Any())
+            {
+                <tr>
+                    <td colspan="9">
+                        <div class="empty-state">
+                            <i class="bi bi-bicycle"></i>
+                            <div>Aucune moto trouvée.</div>
+                        </div>
+                    </td>
+                </tr>
+            }
+            else
+            {
+                foreach (var moto in Model.Motos)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                @if (!string.IsNullOrWhiteSpace(moto.ImagePath))
+                                {
+                                    <img src="@moto.ImagePath" alt="@moto.Marque @moto.Modele" style="width:52px;height:52px;object-fit:cover;border-radius:10px;border:1px solid #e3e8ef;" />
+                                }
+                                else
+                                {
+                                    <div style="width:52px;height:52px;border-radius:10px;background:#eef3f8;color:#7a8a9a;display:flex;align-items:center;justify-content:center;">
+                                        <i class="bi bi-image"></i>
+                                    </div>
+                                }
+                                <div>
+                                    <div class="fw-semibold">@moto.Marque @moto.Modele</div>
+                                    <div class="small text-muted">@moto.Cylindree cm³</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>@(moto.Immatriculation ?? "-")</td>
+                        <td><span class="small">@moto.NumeroChassis</span></td>
+                        <td>@moto.Annee</td>
+                        <td class="text-money">@moto.PrixLocationJour.ToString("N2") DH</td>
+                        <td class="text-money">@moto.PrixVente.ToString("N2") DH</td>
+                        <td>
+                            @switch (moto.StatutTechnique)
+                            {
+                                case StatutTechnique.Disponible:
+                                    <span class="badge-status badge-soft-success">Disponible</span>
+                                    break;
+                                case StatutTechnique.EnMaintenance:
+                                    <span class="badge-status badge-soft-warning">En maintenance</span>
+                                    break;
+                                default:
+                                    <span class="badge-status badge-soft-secondary">Indisponible</span>
+                                    break;
+                            }
+                            @if (moto.EstVendue)
+                            {
+                                <span class="badge-status badge-soft-danger ms-1">Vendue</span>
+                            }
+                        </td>
+                        <td>
+                            @if (moto.DisponibleLocation) { <span class="badge-status badge-soft-info me-1">Location</span> }
+                            @if (moto.DisponibleVente) { <span class="badge-status badge-soft-primary">Vente</span> }
+                            @if (!moto.DisponibleLocation && !moto.DisponibleVente) { <span class="text-muted small">-</span> }
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                                <a asp-action="Details" asp-route-id="@moto.IdMoto" class="btn btn-sm btn-outline-secondary btn-icon" title="Détails"><i class="bi bi-eye"></i></a>
+                                <a asp-action="Edit" asp-route-id="@moto.IdMoto" class="btn btn-sm btn-outline-primary btn-icon" title="Modifier"><i class="bi bi-pencil"></i></a>
+                                @if (!moto.EstArchive)
+                                {
+                                    <form asp-action="Archiver" asp-route-id="@moto.IdMoto" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger btn-icon" title="Archiver" onclick="return confirm('Archiver cette moto ?');">
+                                            <i class="bi bi-archive"></i>
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="Restaurer" asp-route-id="@moto.IdMoto" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-success btn-icon" title="Restaurer" onclick="return confirm('Restaurer cette moto ?');">
+                                            <i class="bi bi-arrow-counterclockwise"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

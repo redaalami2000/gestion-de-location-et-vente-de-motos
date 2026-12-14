@@ -1,0 +1,50 @@
+@model GestionMotos.ViewModels.Client.ClientFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Nom" class="form-label"></label>
+        <input asp-for="Nom" class="form-control" />
+        <span asp-validation-for="Nom" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Prenom" class="form-label"></label>
+        <input asp-for="Prenom" class="form-control" />
+        <span asp-validation-for="Prenom" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="CIN" class="form-label"></label>
+        <input asp-for="CIN" class="form-control" />
+        <span asp-validation-for="CIN" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Telephone" class="form-label"></label>
+        <input asp-for="Telephone" class="form-control" />
+        <span asp-validation-for="Telephone" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Adresse" class="form-label"></label>
+        <input asp-for="Adresse" class="form-control" />
+        <span asp-validation-for="Adresse" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="NumeroPermis" class="form-label"></label>
+        <input asp-for="NumeroPermis" class="form-control" />
+        <span asp-validation-for="NumeroPermis" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="CategoriePermis" class="form-label"></label>
+        <input asp-for="CategoriePermis" class="form-control" placeholder="Ex: A, A1" />
+        <span asp-validation-for="CategoriePermis" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="DateExpirationPermis" class="form-label"></label>
+        <input asp-for="DateExpirationPermis" class="form-control" type="date" />
+        <span asp-validation-for="DateExpirationPermis" class="text-danger small"></span>
+    </div>
+</div>

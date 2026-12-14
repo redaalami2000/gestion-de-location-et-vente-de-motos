@@ -1,0 +1,36 @@
+@model GestionMotos.ViewModels.Reservation.ReservationFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="IdClient" class="form-label"></label>
+        <select asp-for="IdClient" asp-items="Model.Clients" class="form-select">
+            <option value="">-- Sélectionner un client --</option>
+        </select>
+        <span asp-validation-for="IdClient" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="IdMoto" class="form-label"></label>
+        <select asp-for="IdMoto" asp-items="Model.Motos" class="form-select">
+            <option value="">-- Sélectionner une moto --</option>
+        </select>
+        <span asp-validation-for="IdMoto" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="DateDebut" class="form-label"></label>
+        <input asp-for="DateDebut" class="form-control" type="date" />
+        <span asp-validation-for="DateDebut" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="DateFin" class="form-label"></label>
+        <input asp-for="DateFin" class="form-control" type="date" />
+        <span asp-validation-for="DateFin" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Montant estimé</label>
+        <div class="form-control bg-light">Calculé automatiquement à l'enregistrement</div>
+    </div>
+</div>
+<div class="alert alert-info mt-3 mb-0">
+    <i class="bi bi-info-circle me-1"></i>La disponibilité de la moto est vérifiée côté serveur (chevauchement de réservations/locations).
+</div>

@@ -1,0 +1,26 @@
+@model GestionMotos.ViewModels.Moto.MotoFormViewModel
+@{
+    ViewData["Title"] = "Ajouter une moto";
+    ViewData["Subtitle"] = "Enregistrer une nouvelle moto dans le parc";
+}
+
+<div class="page-card">
+    <div class="page-card-header">
+        <h2><i class="bi bi-plus-circle me-2 text-primary"></i>Nouvelle moto</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+    </div>
+    <div class="page-card-body">
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <partial name="_Form" model="Model" />
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

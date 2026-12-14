@@ -1,0 +1,99 @@
+@model GestionMotos.ViewModels.Retour.RetourFormViewModel
+@{
+    ViewData["Title"] = "Enregistrer un retour";
+    ViewData["Subtitle"] = "Clôturer une location et calculer la caution";
+}
+
+<div class="page-card">
+    <div class="page-card-header">
+        <h2><i class="bi bi-arrow-return-left me-2 text-primary"></i>Nouveau retour</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+    </div>
+    <div class="page-card-body">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="IdLocation" class="form-label"></label>
+                    <select asp-for="IdLocation" asp-items="Model.LocationsEnCours" class="form-select">
+                        <option value="">-- Sélectionner une location --</option>
+                    </select>
+                    <span asp-validation-for="IdLocation" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="DateRetour" class="form-label"></label>
+                    <input asp-for="DateRetour" class="form-control" type="date" />
+                    <span asp-validation-for="DateRetour" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="KilometrageRetour" class="form-label"></label>
+                    <input asp-for="KilometrageRetour" class="form-control" type="number" min="0" />
+                    <span asp-validation-for="KilometrageRetour" class="text-danger small"></span>
+                </div>
+
+                @if (Model.IdLocation > 0)
+                {
+                    <div class="col-12">
+                        <div class="alert alert-light border">
+                            <div class="row g-2 small">
+                                <div class="col-md-3"><strong>Client :</strong> @Model.ClientNom</div>
+                                <div class="col-md-3"><strong>Moto :</strong> @Model.MotoNom</div>
+                                <div class="col-md-3"><strong>Retour prévu :</strong> @Model.DateRetourPrevue?.ToString("dd/MM/yyyy")</div>
+                                <div class="col-md-3"><strong>Caution :</strong> @Model.CautionLocation.ToString("N2") DH</div>
+                                <div class="col-md-3"><strong>Barème retard :</strong> @Model.PenaliteParJour DH / jour</div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="col-md-4">
+                    <label asp-for="EtatMoto" class="form-label"></label>
+                    <input asp-for="EtatMoto" class="form-control" placeholder="Ex: Bon état, rayures..." />
+                    <span asp-validation-for="EtatMoto" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="PenaliteRetard" class="form-label"></label>
+                    <input asp-for="PenaliteRetard" class="form-control" type="number" step="0.01" min="0" />
+                    <span class="form-text">Laisser 0 pour appliquer le barème automatiquement.</span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="MontantRetenu" class="form-label"></label>
+                    <input asp-for="MontantRetenu" class="form-control" type="number" step="0.01" min="0" />
+                    <span class="form-text">Retenue pour dégâts (justifiée).</span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="MontantCautionRestituee" class="form-label"></label>
+                    <input asp-for="MontantCautionRestituee" class="form-control bg-light" type="number" step="0.01" min="0" readonly />
+                    <span class="form-text">Calculé: caution - pénalité - retenue.</span>
+                </div>
+                <div class="col-md-8">
+                    <label asp-for="Observations" class="form-label"></label>
+                    <textarea asp-for="Observations" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="col-12">
+                    <div class="form-check">
+                        <input asp-for="MettreEnMaintenance" class="form-check-input" />
+                        <label asp-for="MettreEnMaintenance" class="form-check-label"></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" name="actionType" value="calculer" class="btn btn-outline-primary">
+                    <i class="bi bi-calculator me-1"></i>Calculer l'aperçu
+                </button>
+                <button type="submit" name="actionType" value="enregistrer" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-1"></i>Enregistrer le retour
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

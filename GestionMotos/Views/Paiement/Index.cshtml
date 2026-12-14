@@ -1,0 +1,84 @@
+@model GestionMotos.ViewModels.Paiement.PaiementListViewModel
+@using GestionMotos.Models
+@{
+    ViewData["Title"] = "Paiements";
+    ViewData["Subtitle"] = "Suivi des paiements et des soldes";
+}
+<div class="page-card mb-4">
+    <div class="page-card-header">
+        <div><h2><i class="bi bi-cash-coin me-2 text-primary"></i>Liste des paiements</h2></div>
+        @if (User.IsInRole("Administrateur") || User.IsInRole("Gestionnaire") || User.IsInRole("Caissier"))
+        {
+            <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Enregistrer un paiement</a>
+        }
+    </div>
+    <div class="page-card-body border-bottom">
+        <form method="get" class="filters-bar">
+            <div class="filter-group flex-grow-1">
+                <label class="form-label">Recherche</label>
+                <input type="text" name="Recherche" value="@Model.Recherche" class="form-control" placeholder="Client, référence..." />
+            </div>
+            <div class="filter-group">
+                <label class="form-label">Type</label>
+                <select name="TypePaiement" class="form-select">
+                    <option value="">Tous</option>
+                    @foreach (TypePaiement t in Enum.GetValues(typeof(TypePaiement))) { <option value="@t" selected="@(Model.TypePaiement == t)">@t</option> }
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="form-label">Mode</label>
+                <select name="ModePaiement" class="form-select">
+                    <option value="">Tous</option>
+                    @foreach (ModePaiement m in Enum.GetValues(typeof(ModePaiement))) { <option value="@m" selected="@(Model.ModePaiement == m)">@m</option> }
+                </select>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-navy"><i class="bi bi-search me-1"></i>Filtrer</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Réinitialiser</a>
+            </div>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-app">
+            <thead><tr><th>Date</th><th>Source</th><th>Client</th><th>Type</th><th>Mode</th><th>Montant</th><th>Référence</th><th>Statut</th><th class="text-end">Action</th></tr></thead>
+            <tbody>
+            @if (!Model.Paiements.Any())
+            {
+                <tr><td colspan="9"><div class="empty-state"><i class="bi bi-cash-coin"></i><div>Aucun paiement trouvé.</div></div></td></tr>
+            }
+            else
+            {
+                foreach (var p in Model.Paiements)
+                {
+                    <tr>
+                        <td>@p.DatePaiement.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@p.Source</td>
+                        <td>@p.Client</td>
+                        <td>@p.TypePaiement</td>
+                        <td>@p.ModePaiement</td>
+                        <td class="text-money">@p.Montant.ToString("N2") DH</td>
+                        <td>@(p.ReferenceTransaction ?? "-")</td>
+                        <td>
+                            @if (p.EstAnnule) { <span class="badge-status badge-soft-danger">Annulé</span> }
+                            else { <span class="badge-status badge-soft-success">Validé</span> }
+                        </td>
+                        <td class="text-end">
+                            <div class="d-flex gap-2 justify-content-end flex-wrap">
+                                <a asp-controller="Facture" asp-action="GenererRecuPaiement" asp-route-id="@p.IdPaiement" class="btn btn-sm btn-outline-dark" title="Reçu PDF"><i class="bi bi-file-earmark-pdf"></i></a>
+                                @if (!p.EstAnnule && (User.IsInRole("Administrateur") || User.IsInRole("Gestionnaire")))
+                                {
+                                    <form asp-action="Annuler" asp-route-id="@p.IdPaiement" method="post" class="d-flex gap-2">
+                                        @Html.AntiForgeryToken()
+                                        <input type="text" name="motif" class="form-control form-control-sm" placeholder="Motif annulation" required style="max-width:160px;" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Annuler ce paiement ?');">Annuler</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,29 @@
+@model GestionMotos.ViewModels.Maintenance.MaintenanceFormViewModel
+@using GestionMotos.Models
+@{
+    bool isEdit = Model.IdMaintenance.HasValue;
+    ViewData["Title"] = isEdit ? "Modifier maintenance" : "Nouvelle maintenance";
+    ViewData["Subtitle"] = "Intervention sur une moto";
+}
+<div class="page-card">
+    <div class="page-card-header"><h2><i class="bi bi-tools me-2 text-primary"></i>@ViewData["Title"]</h2><a asp-action="Index" class="btn btn-outline-secondary">Retour</a></div>
+    <div class="page-card-body">
+        <form asp-action="Save" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="IdMaintenance" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row g-3">
+                <div class="col-md-6"><label asp-for="IdMoto" class="form-label"></label><select asp-for="IdMoto" asp-items="Model.Motos" class="form-select"><option value="">-- Sélectionner --</option></select><span asp-validation-for="IdMoto" class="text-danger small"></span></div>
+                <div class="col-md-6"><label asp-for="TypeIntervention" class="form-label"></label><select asp-for="TypeIntervention" class="form-select" asp-items="Html.GetEnumSelectList<TypeIntervention>()"></select></div>
+                <div class="col-12"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="2"></textarea><span asp-validation-for="Description" class="text-danger small"></span></div>
+                <div class="col-md-3"><label asp-for="DateDebut" class="form-label"></label><input asp-for="DateDebut" class="form-control" type="date" /></div>
+                <div class="col-md-3"><label asp-for="DateFin" class="form-label"></label><input asp-for="DateFin" class="form-control" type="date" /></div>
+                <div class="col-md-3"><label asp-for="Cout" class="form-label"></label><input asp-for="Cout" class="form-control" type="number" step="0.01" min="0" /></div>
+                <div class="col-md-3"><label asp-for="Statut" class="form-label"></label><select asp-for="Statut" class="form-select" asp-items="Html.GetEnumSelectList<StatutMaintenance>()"></select></div>
+                <div class="col-md-6"><label asp-for="Mecanicien" class="form-label"></label><input asp-for="Mecanicien" class="form-control" /></div>
+            </div>
+            <div class="d-flex gap-2 mt-4"><button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-1"></i>Enregistrer</button><a asp-action="Index" class="btn btn-outline-secondary">Annuler</a></div>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

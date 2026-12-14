@@ -1,0 +1,111 @@
+@model GestionMotos.ViewModels.Moto.MotoFormViewModel
+@using GestionMotos.Models
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="Marque" class="form-label"></label>
+        <input asp-for="Marque" class="form-control" />
+        <span asp-validation-for="Marque" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Modele" class="form-label"></label>
+        <input asp-for="Modele" class="form-control" />
+        <span asp-validation-for="Modele" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Annee" class="form-label"></label>
+        <input asp-for="Annee" class="form-control" type="number" />
+        <span asp-validation-for="Annee" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Cylindree" class="form-label"></label>
+        <input asp-for="Cylindree" class="form-control" type="number" />
+        <span asp-validation-for="Cylindree" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Couleur" class="form-label"></label>
+        <input asp-for="Couleur" class="form-control" />
+        <span asp-validation-for="Couleur" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Kilometrage" class="form-label"></label>
+        <input asp-for="Kilometrage" class="form-control" type="number" />
+        <span asp-validation-for="Kilometrage" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Immatriculation" class="form-label"></label>
+        <input asp-for="Immatriculation" class="form-control" placeholder="Ex: AA-12345" />
+        <span asp-validation-for="Immatriculation" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="NumeroChassis" class="form-label"></label>
+        <input asp-for="NumeroChassis" class="form-control" />
+        <span asp-validation-for="NumeroChassis" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-3">
+        <label asp-for="PrixAchat" class="form-label"></label>
+        <input asp-for="PrixAchat" class="form-control" type="number" step="0.01" min="0" />
+        <span asp-validation-for="PrixAchat" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="PrixVente" class="form-label"></label>
+        <input asp-for="PrixVente" class="form-control" type="number" step="0.01" min="0" />
+        <span asp-validation-for="PrixVente" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="PrixLocationJour" class="form-label"></label>
+        <input asp-for="PrixLocationJour" class="form-control" type="number" step="0.01" min="0" />
+        <span asp-validation-for="PrixLocationJour" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="Caution" class="form-label"></label>
+        <input asp-for="Caution" class="form-control" type="number" step="0.01" min="0" />
+        <span asp-validation-for="Caution" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="StatutTechnique" class="form-label"></label>
+        <select asp-for="StatutTechnique" class="form-select" asp-items="Html.GetEnumSelectList<StatutTechnique>()"></select>
+        <span asp-validation-for="StatutTechnique" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="ImageFile" class="form-label"></label>
+        <input asp-for="ImageFile" class="form-control" type="file" accept=".jpg,.jpeg,.png,.webp" />
+        <span asp-validation-for="ImageFile" class="text-danger small"></span>
+        <div class="form-text">Formats: JPG, PNG, WEBP. Max 2 Mo.</div>
+    </div>
+    <div class="col-md-4">
+        @if (!string.IsNullOrWhiteSpace(Model.ImagePathExistante))
+        {
+            <label class="form-label">Photo actuelle</label>
+            <div>
+                <img src="@Model.ImagePathExistante" alt="Photo moto" style="width:120px;height:80px;object-fit:cover;border-radius:10px;border:1px solid #e3e8ef;" />
+            </div>
+        }
+    </div>
+
+    <div class="col-md-6">
+        <div class="form-check mt-2">
+            <input asp-for="DisponibleLocation" class="form-check-input" />
+            <label asp-for="DisponibleLocation" class="form-check-label"></label>
+        </div>
+        <div class="form-check mt-2">
+            <input asp-for="DisponibleVente" class="form-check-input" />
+            <label asp-for="DisponibleVente" class="form-check-label"></label>
+        </div>
+    </div>
+
+    @if (Model.EstVendue)
+    {
+        <div class="col-12">
+            <div class="alert alert-warning mb-0">
+                <i class="bi bi-exclamation-triangle me-1"></i>Cette moto est marquée comme vendue. La disponibilité location/vente sera désactivée.
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,36 @@
+@model GestionMotos.ViewModels.Maintenance.MaintenanceListViewModel
+@using GestionMotos.Models
+@{
+    ViewData["Title"] = "Maintenance";
+    ViewData["Subtitle"] = "Suivi des interventions sur les motos";
+    string Badge(StatutMaintenance s) => s switch { StatutMaintenance.Terminee=>"badge-soft-success", StatutMaintenance.EnCours=>"badge-soft-warning", StatutMaintenance.Annulee=>"badge-soft-danger", _=>"badge-soft-secondary" };
+}
+<div class="page-card mb-4">
+    <div class="page-card-header">
+        <div><h2><i class="bi bi-tools me-2 text-primary"></i>Maintenances</h2></div>
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nouvelle intervention</a>
+    </div>
+    <div class="page-card-body border-bottom">
+        <form method="get" class="filters-bar">
+            <div class="filter-group flex-grow-1"><label class="form-label">Recherche</label><input name="Recherche" value="@Model.Recherche" class="form-control" placeholder="Moto, description..." /></div>
+            <div class="filter-group"><label class="form-label">Statut</label>
+                <select name="Statut" class="form-select"><option value="">Tous</option>
+                @foreach(StatutMaintenance s in Enum.GetValues(typeof(StatutMaintenance))){ <option value="@s" selected="@(Model.Statut==s)">@s</option> }</select>
+            </div>
+            <div class="d-flex gap-2"><button class="btn btn-navy" type="submit">Filtrer</button><a asp-action="Index" class="btn btn-outline-secondary">Réinitialiser</a></div>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-app"><thead><tr><th>Moto</th><th>Type</th><th>Description</th><th>Début</th><th>Fin</th><th>Coût</th><th>Statut</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+        @if(!Model.Items.Any()){<tr><td colspan="8"><div class="empty-state"><i class="bi bi-tools"></i><div>Aucune maintenance.</div></div></td></tr>}
+        else{ foreach(var m in Model.Items){ <tr>
+            <td class="fw-semibold">@m.Moto</td><td>@m.TypeIntervention</td><td>@m.Description</td><td>@m.DateDebut.ToString("dd/MM/yyyy")</td><td>@(m.DateFin?.ToString("dd/MM/yyyy") ?? "-")</td><td class="text-money">@m.Cout.ToString("N2") DH</td>
+            <td><span class="badge-status @Badge(m.Statut)">@m.Statut</span></td>
+            <td class="text-end">
+                <a asp-action="Edit" asp-route-id="@m.IdMaintenance" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                <form asp-action="Delete" asp-route-id="@m.IdMaintenance" method="post" class="d-inline" onsubmit="return confirm('Supprimer cette maintenance ?');">@Html.AntiForgeryToken()<button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form>
+            </td></tr> } }
+        </tbody></table>
+    </div>
+</div>

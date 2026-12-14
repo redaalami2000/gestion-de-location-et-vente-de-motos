@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "Accès refusé";
+}
+<div class="page-card">
+    <div class="page-card-body text-center py-5">
+        <div class="mb-3">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:72px;height:72px;background:#fdebec;color:#dc3545;font-size:2rem;">
+                <i class="bi bi-shield-exclamation"></i>
+            </span>
+        </div>
+        <h2 class="h4 fw-bold mb-2">Accès refusé</h2>
+        <p class="text-muted mb-4">Vous n'avez pas les autorisations nécessaires pour accéder à cette page.</p>
+        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary">
+            <i class="bi bi-arrow-left me-1"></i>Retour au tableau de bord
+        </a>
+    </div>
+</div>

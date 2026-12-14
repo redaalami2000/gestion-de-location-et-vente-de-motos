@@ -1,0 +1,60 @@
+@model GestionMotos.ViewModels.Retour.RetourListViewModel
+@{
+    ViewData["Title"] = "Retours";
+    ViewData["Subtitle"] = "Historique des retours de motos";
+}
+
+<div class="page-card mb-4">
+    <div class="page-card-header">
+        <div><h2><i class="bi bi-arrow-return-left me-2 text-primary"></i>Liste des retours</h2></div>
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Enregistrer un retour</a>
+    </div>
+    <div class="page-card-body border-bottom">
+        <form method="get" class="filters-bar">
+            <div class="filter-group flex-grow-1">
+                <label class="form-label">Recherche</label>
+                <input type="text" name="Recherche" value="@Model.Recherche" class="form-control" placeholder="Client, moto..." />
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-navy"><i class="bi bi-search me-1"></i>Filtrer</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Réinitialiser</a>
+            </div>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-app">
+            <thead>
+                <tr>
+                    <th>Location</th>
+                    <th>Client</th>
+                    <th>Moto</th>
+                    <th>Date retour</th>
+                    <th>Pénalité</th>
+                    <th>Retenu</th>
+                    <th>Caution restituée</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (!Model.Retours.Any())
+            {
+                <tr><td colspan="7"><div class="empty-state"><i class="bi bi-arrow-return-left"></i><div>Aucun retour enregistré.</div></div></td></tr>
+            }
+            else
+            {
+                foreach (var r in Model.Retours)
+                {
+                    <tr>
+                        <td>#@r.IdLocation</td>
+                        <td class="fw-semibold">@r.Client</td>
+                        <td>@r.Moto</td>
+                        <td>@r.DateRetour.ToString("dd/MM/yyyy")</td>
+                        <td class="text-money">@r.PenaliteRetard.ToString("N2") DH</td>
+                        <td class="text-money">@r.MontantRetenu.ToString("N2") DH</td>
+                        <td class="text-money">@r.MontantCautionRestituee.ToString("N2") DH</td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

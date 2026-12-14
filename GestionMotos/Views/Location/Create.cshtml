@@ -1,0 +1,42 @@
+@model GestionMotos.ViewModels.Location.LocationFormViewModel
+@{
+    ViewData["Title"] = "Nouvelle location";
+    ViewData["Subtitle"] = "Créer un contrat de location";
+}
+<div class="page-card">
+    <div class="page-card-header">
+        <h2><i class="bi bi-key-fill me-2 text-primary"></i>Créer une location</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+    </div>
+    <div class="page-card-body">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <partial name="_Form" model="Model" />
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const d1 = document.getElementById('dateLocation');
+            const d2 = document.getElementById('dateRetourPrevue');
+            const prix = document.getElementById('prixJournalier');
+            const out = document.getElementById('montantEstime');
+            function recalc() {
+                if (!d1.value || !d2.value || !prix.value) return;
+                const start = new Date(d1.value);
+                const end = new Date(d2.value);
+                const days = Math.max(1, Math.round((end - start) / (1000 * 60 * 60 * 24)));
+                const total = days * parseFloat(prix.value || '0');
+                out.value = total.toFixed(2) + ' DH (' + days + ' jour(s))';
+            }
+            [d1, d2, prix].forEach(el => el && el.addEventListener('change', recalc));
+            recalc();
+        })();
+    </script>
+}

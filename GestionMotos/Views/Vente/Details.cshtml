@@ -1,0 +1,68 @@
+@model GestionMotos.ViewModels.Vente.VenteDetailsViewModel
+@using GestionMotos.Models
+@{
+    ViewData["Title"] = $"Vente #{Model.IdVente}";
+    ViewData["Subtitle"] = "Détails de la vente";
+    string badge = Model.Statut == StatutVente.Confirmee ? "badge-soft-success" : "badge-soft-danger";
+}
+<div class="d-flex gap-2 mb-3 flex-wrap">
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+    @if (Model.Statut == StatutVente.Confirmee && (User.IsInRole("Administrateur") || User.IsInRole("Gestionnaire") || User.IsInRole("Caissier")))
+    {
+        <a asp-controller="Paiement" asp-action="Create" asp-route-venteId="@Model.IdVente" class="btn btn-primary"><i class="bi bi-cash-coin me-1"></i>Enregistrer un paiement</a>
+    }
+    <a asp-controller="Facture" asp-action="GenererVente" asp-route-id="@Model.IdVente" class="btn btn-outline-dark"><i class="bi bi-file-earmark-pdf me-1"></i>Facture PDF</a>
+    @if (Model.Statut == StatutVente.Confirmee && (User.IsInRole("Administrateur") || User.IsInRole("Gestionnaire")))
+    {
+        <form asp-action="Annuler" asp-route-id="@Model.IdVente" method="post" class="d-inline" onsubmit="return confirm('Annuler cette vente ? La moto sera remise disponible si possible.');">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-circle me-1"></i>Annuler la vente</button>
+        </form>
+    }
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="page-card h-100">
+            <div class="page-card-header"><h2><i class="bi bi-receipt me-2 text-primary"></i>Informations vente</h2></div>
+            <div class="page-card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Client</dt><dd class="col-sm-7">@Model.Client</dd>
+                    <dt class="col-sm-5">Moto</dt><dd class="col-sm-7">@Model.Moto</dd>
+                    <dt class="col-sm-5">Date</dt><dd class="col-sm-7">@Model.DateVente.ToString("dd/MM/yyyy")</dd>
+                    <dt class="col-sm-5">Prix initial</dt><dd class="col-sm-7 text-money">@Model.PrixInitial.ToString("N2") DH</dd>
+                    <dt class="col-sm-5">Remise</dt><dd class="col-sm-7 text-money">@Model.Remise.ToString("N2") DH</dd>
+                    <dt class="col-sm-5">Montant final</dt><dd class="col-sm-7 text-money fw-bold">@Model.MontantFinal.ToString("N2") DH</dd>
+                    <dt class="col-sm-5">Payé</dt><dd class="col-sm-7 text-money text-success">@Model.MontantPaye.ToString("N2") DH</dd>
+                    <dt class="col-sm-5">Solde</dt><dd class="col-sm-7 text-money @(Model.Solde > 0 ? "text-danger" : "text-success")">@Model.Solde.ToString("N2") DH</dd>
+                    <dt class="col-sm-5">N° facture</dt><dd class="col-sm-7">@(Model.NumeroFacture ?? "-")</dd>
+                    <dt class="col-sm-5">Statut</dt><dd class="col-sm-7"><span class="badge-status @badge">@Model.Statut</span></dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="page-card h-100">
+            <div class="page-card-header"><h2><i class="bi bi-cash-coin me-2 text-primary"></i>Paiements</h2></div>
+            <div class="table-responsive">
+                <table class="table table-app mb-0">
+                    <thead><tr><th>Date</th><th>Type</th><th>Mode</th><th>Montant</th><th>Statut</th></tr></thead>
+                    <tbody>
+                    @if (!Model.Paiements.Any()) { <tr><td colspan="5" class="text-muted p-3">Aucun paiement.</td></tr> }
+                    else {
+                        foreach (var p in Model.Paiements) {
+                            <tr>
+                                <td>@p.DatePaiement.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@p.TypePaiement</td>
+                                <td>@p.ModePaiement</td>
+                                <td class="text-money">@p.Montant.ToString("N2") DH</td>
+                                <td>@(p.EstAnnule ? "Annulé" : "Validé")</td>
+                            </tr>
+                        }
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

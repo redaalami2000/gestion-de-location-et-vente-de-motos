@@ -1,0 +1,34 @@
+@model List<GestionMotos.Models.Facture>
+@{
+    ViewData["Title"] = "Factures & documents";
+    ViewData["Subtitle"] = "Documents PDF générés";
+}
+<div class="page-card mb-4">
+    <div class="page-card-header">
+        <div><h2><i class="bi bi-file-earmark-pdf me-2 text-primary"></i>Documents générés</h2></div>
+    </div>
+    <div class="page-card-body border-bottom">
+        <form asp-action="GenererRapport" method="post" class="row g-2 align-items-end">
+            @Html.AntiForgeryToken()
+            <div class="col-md-3"><label class="form-label">Du</label><input type="date" name="du" class="form-control" value="@DateTime.Today.AddMonths(-1).ToString("yyyy-MM-dd")" /></div>
+            <div class="col-md-3"><label class="form-label">Au</label><input type="date" name="au" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" /></div>
+            <div class="col-md-4"><button type="submit" class="btn btn-navy"><i class="bi bi-file-earmark-bar-graph me-1"></i>Générer rapport d'activité (PDF)</button></div>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-app">
+            <thead><tr><th>Numéro</th><th>Type</th><th>Date</th><th>Client</th><th>Montant</th><th>Document</th></tr></thead>
+            <tbody>
+            @if(!Model.Any()){ <tr><td colspan="6"><div class="empty-state"><i class="bi bi-file-earmark-pdf"></i><div>Aucun document généré.</div></div></td></tr> }
+            else { foreach(var f in Model){ <tr>
+                <td class="fw-semibold">@f.Numero</td>
+                <td>@f.TypeDocument</td>
+                <td>@f.DateEmission.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@(f.Client != null ? f.Client.Prenom + " " + f.Client.Nom : "-")</td>
+                <td class="text-money">@(f.MontantTotal.HasValue ? f.MontantTotal.Value.ToString("N2") + " DH" : "-")</td>
+                <td>@if(!string.IsNullOrWhiteSpace(f.CheminFichier)){ <a class="btn btn-sm btn-outline-primary" href="@f.CheminFichier" target="_blank"><i class="bi bi-download me-1"></i>Ouvrir</a> } else { <span>-</span> }</td>
+            </tr> } }
+            </tbody>
+        </table>
+    </div>
+</div>

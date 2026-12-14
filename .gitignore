@@ -1,0 +1,27 @@
+﻿## .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Build/results
+TestResults/
+*.log
+
+## OS
+Thumbs.db
+.DS_Store
+
+## App generated
+GestionMotos/wwwroot/documents/
+GestionMotos/appsettings.*.local.json
+
+## Rider/VSCode
+.idea/
+.vscode/
+
+## Temp
+*.tmp

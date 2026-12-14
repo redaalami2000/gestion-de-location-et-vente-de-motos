@@ -1,0 +1,108 @@
+@model GestionMotos.ViewModels.Client.ClientDetailsViewModel
+@using GestionMotos.Models
+@{
+    ViewData["Title"] = "Fiche client";
+    ViewData["Subtitle"] = Model.NomComplet;
+}
+
+<div class="d-flex gap-2 mb-3">
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+    <a asp-action="Edit" asp-route-id="@Model.IdClient" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Modifier</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="page-card h-100">
+            <div class="page-card-header"><h2><i class="bi bi-person-vcard me-2 text-primary"></i>Informations</h2></div>
+            <div class="page-card-body">
+                <div class="mb-3">
+                    <div class="detail-label">Nom complet</div>
+                    <div class="detail-value fw-semibold">@Model.NomComplet</div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-6"><div class="detail-label">CIN</div><div class="detail-value">@Model.CIN</div></div>
+                    <div class="col-6"><div class="detail-label">Téléphone</div><div class="detail-value">@Model.Telephone</div></div>
+                    <div class="col-12"><div class="detail-label">E-mail</div><div class="detail-value">@(Model.Email ?? "-")</div></div>
+                    <div class="col-12"><div class="detail-label">Adresse</div><div class="detail-value">@(Model.Adresse ?? "-")</div></div>
+                    <div class="col-6"><div class="detail-label">N° permis</div><div class="detail-value">@(Model.NumeroPermis ?? "-")</div></div>
+                    <div class="col-6"><div class="detail-label">Catégorie</div><div class="detail-value">@(Model.CategoriePermis ?? "-")</div></div>
+                    <div class="col-6"><div class="detail-label">Expiration permis</div><div class="detail-value">@(Model.DateExpirationPermis?.ToString("dd/MM/yyyy") ?? "-")</div></div>
+                    <div class="col-6"><div class="detail-label">Inscription</div><div class="detail-value">@Model.DateInscription.ToString("dd/MM/yyyy")</div></div>
+                </div>
+                @if (Model.EstArchive)
+                {
+                    <div class="alert alert-warning mt-3 mb-0 py-2"><i class="bi bi-archive me-1"></i>Client archivé</div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="page-card mb-4">
+            <div class="page-card-header"><h2><i class="bi bi-key me-2 text-primary"></i>Historique des locations</h2></div>
+            <div class="table-responsive">
+                <table class="table table-app">
+                    <thead><tr><th>Moto</th><th>Date départ</th><th>Retour prévu</th><th>Montant</th><th>Statut</th></tr></thead>
+                    <tbody>
+                    @if (!Model.Locations.Any()) { <tr><td colspan="5" class="text-center text-muted py-4">Aucune location.</td></tr> }
+                    else {
+                        foreach (var l in Model.Locations) {
+                            <tr>
+                                <td>@l.Moto</td>
+                                <td>@l.DateLocation.ToString("dd/MM/yyyy")</td>
+                                <td>@l.DateRetourPrevue.ToString("dd/MM/yyyy")</td>
+                                <td class="text-money">@l.MontantTotal.ToString("N2") DH</td>
+                                <td><span class="badge-status badge-soft-primary">@l.Statut</span></td>
+                            </tr>
+                        }
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="page-card mb-4">
+            <div class="page-card-header"><h2><i class="bi bi-receipt me-2 text-primary"></i>Historique des ventes</h2></div>
+            <div class="table-responsive">
+                <table class="table table-app">
+                    <thead><tr><th>Moto</th><th>Date</th><th>Montant</th><th>Statut</th></tr></thead>
+                    <tbody>
+                    @if (!Model.Ventes.Any()) { <tr><td colspan="4" class="text-center text-muted py-4">Aucune vente.</td></tr> }
+                    else {
+                        foreach (var v in Model.Ventes) {
+                            <tr>
+                                <td>@v.Moto</td>
+                                <td>@v.DateVente.ToString("dd/MM/yyyy")</td>
+                                <td class="text-money">@v.MontantFinal.ToString("N2") DH</td>
+                                <td><span class="badge-status badge-soft-primary">@v.Statut</span></td>
+                            </tr>
+                        }
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="page-card">
+            <div class="page-card-header"><h2><i class="bi bi-cash-coin me-2 text-primary"></i>Paiements</h2></div>
+            <div class="table-responsive">
+                <table class="table table-app">
+                    <thead><tr><th>Date</th><th>Source</th><th>Type</th><th>Mode</th><th>Montant</th></tr></thead>
+                    <tbody>
+                    @if (!Model.Paiements.Any()) { <tr><td colspan="5" class="text-center text-muted py-4">Aucun paiement.</td></tr> }
+                    else {
+                        foreach (var p in Model.Paiements) {
+                            <tr>
+                                <td>@p.DatePaiement.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@p.Source</td>
+                                <td>@p.TypePaiement</td>
+                                <td>@p.ModePaiement</td>
+                                <td class="text-money">@p.Montant.ToString("N2") DH</td>
+                            </tr>
+                        }
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

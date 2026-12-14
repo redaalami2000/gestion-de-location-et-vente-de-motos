@@ -1,0 +1,29 @@
+@model GestionMotos.ViewModels.Moto.MotoFormViewModel
+@{
+    ViewData["Title"] = "Modifier la moto";
+    ViewData["Subtitle"] = "Mettre à jour les informations de la moto";
+}
+
+<div class="page-card">
+    <div class="page-card-header">
+        <h2><i class="bi bi-pencil-square me-2 text-primary"></i>Modifier la moto</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+    </div>
+    <div class="page-card-body">
+        <form asp-action="Edit" asp-route-id="@Model.IdMoto" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="IdMoto" />
+            <input type="hidden" asp-for="ImagePathExistante" />
+            <input type="hidden" asp-for="EstVendue" />
+            <partial name="_Form" model="Model" />
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Enregistrer les modifications</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

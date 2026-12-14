@@ -1,0 +1,82 @@
+@model IEnumerable<GestionMotos.ViewModels.Account.UserListItemViewModel>
+@{
+    ViewData["Title"] = "Utilisateurs";
+    ViewData["Subtitle"] = "Gérez les comptes et les rôles de l'application";
+}
+
+<div class="page-card">
+    <div class="page-card-header">
+        <div>
+            <h2><i class="bi bi-shield-lock me-2 text-primary"></i>Liste des utilisateurs</h2>
+        </div>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Nouvel utilisateur
+        </a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-app align-middle">
+            <thead>
+                <tr>
+                    <th>Nom complet</th>
+                    <th>E-mail</th>
+                    <th>Téléphone</th>
+                    <th>Rôle</th>
+                    <th>Statut</th>
+                    <th>Date création</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state">
+                            <i class="bi bi-people"></i>
+                            <div>Aucun utilisateur trouvé.</div>
+                        </div>
+                    </td>
+                </tr>
+            }
+            else
+            {
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@item.NomComplet</td>
+                        <td>@item.Email</td>
+                        <td>@(item.PhoneNumber ?? "-")</td>
+                        <td><span class="badge-status badge-soft-primary">@item.Role</span></td>
+                        <td>
+                            @if (item.Actif)
+                            {
+                                <span class="badge-status badge-soft-success">Actif</span>
+                            }
+                            else
+                            {
+                                <span class="badge-status badge-soft-danger">Désactivé</span>
+                            }
+                        </td>
+                        <td>@item.DateCreation.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary btn-icon" title="Modifier">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form asp-action="ToggleActif" asp-route-id="@item.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm @(item.Actif ? "btn-outline-danger" : "btn-outline-success") btn-icon"
+                                            title="@(item.Actif ? "Désactiver" : "Activer")"
+                                            onclick="return confirm('@(item.Actif ? "Désactiver ce compte ?" : "Activer ce compte ?")');">
+                                        <i class="bi @(item.Actif ? "bi-person-slash" : "bi-person-check")"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,51 @@
+@model GestionMotos.ViewModels.Location.LocationFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="IdReservation" class="form-label"></label>
+        <select asp-for="IdReservation" asp-items="Model.ReservationsConfirmees" class="form-select">
+            <option value="">-- Aucune (location directe) --</option>
+        </select>
+        <span class="form-text">Optionnel : lier une réservation confirmée.</span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="IdClient" class="form-label"></label>
+        <select asp-for="IdClient" asp-items="Model.Clients" class="form-select">
+            <option value="">-- Sélectionner un client --</option>
+        </select>
+        <span asp-validation-for="IdClient" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="IdMoto" class="form-label"></label>
+        <select asp-for="IdMoto" asp-items="Model.Motos" class="form-select" id="motoSelect">
+            <option value="">-- Sélectionner une moto --</option>
+        </select>
+        <span asp-validation-for="IdMoto" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="DateLocation" class="form-label"></label>
+        <input asp-for="DateLocation" class="form-control" type="date" id="dateLocation" />
+        <span asp-validation-for="DateLocation" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="DateRetourPrevue" class="form-label"></label>
+        <input asp-for="DateRetourPrevue" class="form-control" type="date" id="dateRetourPrevue" />
+        <span asp-validation-for="DateRetourPrevue" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="PrixJournalier" class="form-label"></label>
+        <input asp-for="PrixJournalier" class="form-control" type="number" step="0.01" min="0" id="prixJournalier" />
+        <span asp-validation-for="PrixJournalier" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Caution" class="form-label"></label>
+        <input asp-for="Caution" class="form-control" type="number" step="0.01" min="0" id="caution" />
+        <span asp-validation-for="Caution" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Montant estimé (calcul serveur)</label>
+        <input class="form-control bg-light" id="montantEstime" value="@Model.MontantTotal.ToString("N2") DH" readonly />
+        <div class="form-text">Le montant final est recalculé côté serveur à l'enregistrement.</div>
+    </div>
+</div>

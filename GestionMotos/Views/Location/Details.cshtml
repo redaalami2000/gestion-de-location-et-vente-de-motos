@@ -1,0 +1,77 @@
+@model GestionMotos.ViewModels.Location.LocationDetailsViewModel
+@using GestionMotos.Models
+@{
+    ViewData["Title"] = "Détails location";
+    ViewData["Subtitle"] = $"Contrat #{Model.IdLocation}";
+}
+
+<div class="d-flex gap-2 mb-3">
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+    @if (Model.Statut == StatutLocation.EnCours || Model.Statut == StatutLocation.EnRetard)
+    {
+        <a asp-action="Edit" asp-route-id="@Model.IdLocation" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Modifier</a>
+    }
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="page-card h-100">
+            <div class="page-card-header"><h2><i class="bi bi-file-text me-2 text-primary"></i>Contrat de location</h2></div>
+            <div class="page-card-body">
+                <div class="row g-3">
+                    <div class="col-6"><div class="detail-label">Client</div><div class="detail-value fw-semibold">@Model.Client</div></div>
+                    <div class="col-6"><div class="detail-label">Moto</div><div class="detail-value fw-semibold">@Model.Moto</div></div>
+                    <div class="col-6"><div class="detail-label">Date départ</div><div class="detail-value">@Model.DateLocation.ToString("dd/MM/yyyy")</div></div>
+                    <div class="col-6"><div class="detail-label">Retour prévu</div><div class="detail-value">@Model.DateRetourPrevue.ToString("dd/MM/yyyy")</div></div>
+                    <div class="col-6"><div class="detail-label">Retour réel</div><div class="detail-value">@(Model.DateRetourReelle?.ToString("dd/MM/yyyy") ?? "-")</div></div>
+                    <div class="col-6"><div class="detail-label">Durée</div><div class="detail-value">@Model.Duree jour(s)</div></div>
+                    <div class="col-6"><div class="detail-label">Prix journalier</div><div class="detail-value">@Model.PrixJournalier.ToString("N2") DH</div></div>
+                    <div class="col-6"><div class="detail-label">Caution</div><div class="detail-value">@Model.Caution.ToString("N2") DH</div></div>
+                    <div class="col-6"><div class="detail-label">Montant location</div><div class="detail-value text-money">@Model.MontantTotal.ToString("N2") DH</div></div>
+                    <div class="col-6"><div class="detail-label">Pénalité</div><div class="detail-value text-money">@Model.Penalite.ToString("N2") DH</div></div>
+                    <div class="col-6"><div class="detail-label">Total payé (location)</div><div class="detail-value text-money">@Model.TotalPaye.ToString("N2") DH</div></div>
+                    <div class="col-6"><div class="detail-label">Solde</div><div class="detail-value text-money @(Model.Solde > 0 ? "text-danger" : "text-success")">@Model.Solde.ToString("N2") DH</div></div>
+                    <div class="col-12">
+                        <div class="detail-label">Statut</div>
+                        <div class="detail-value">
+                            @switch (Model.Statut)
+                            {
+                                case StatutLocation.EnCours: <span class="badge-status badge-soft-primary">En cours</span>; break;
+                                case StatutLocation.Terminee: <span class="badge-status badge-soft-success">Terminée</span>; break;
+                                case StatutLocation.EnRetard: <span class="badge-status badge-soft-danger">En retard</span>; break;
+                                default: <span class="badge-status badge-soft-secondary">Annulée</span>; break;
+                            }
+                        </div>
+                    </div>
+                    @if (Model.IdReservation.HasValue)
+                    {
+                        <div class="col-12"><div class="detail-label">Réservation liée</div><div class="detail-value">#@Model.IdReservation</div></div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="page-card">
+            <div class="page-card-header"><h2><i class="bi bi-info-circle me-2 text-primary"></i>Actions & suivi</h2></div>
+            <div class="page-card-body">
+                <div class="alert alert-light border mb-3">
+                    <strong>Rappel :</strong> la caution (<span class="text-money">@Model.Caution.ToString("N2") DH</span>) est séparée du chiffre d'affaires location. Le solde affiché concerne la location (montant + pénalité - paiements avance/solde/pénalité).
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    @if (Model.Statut == StatutLocation.EnCours || Model.Statut == StatutLocation.EnRetard)
+                    {
+                        <a asp-controller="Retour" asp-action="Create" asp-route-locationId="@Model.IdLocation" class="btn btn-primary"><i class="bi bi-arrow-return-left me-1"></i>Enregistrer le retour</a>
+                    }
+                    <a asp-controller="Paiement" asp-action="Create" asp-route-locationId="@Model.IdLocation" class="btn btn-outline-primary"><i class="bi bi-cash-coin me-1"></i>Enregistrer un paiement</a>
+                    <a asp-controller="Facture" asp-action="GenererContrat" asp-route-id="@Model.IdLocation" class="btn btn-outline-dark"><i class="bi bi-file-earmark-pdf me-1"></i>Contrat PDF</a>
+                    @if (Model.Statut == StatutLocation.Terminee)
+                    {
+                        <a asp-controller="Facture" asp-action="GenererRecuCaution" asp-route-id="@Model.IdLocation" class="btn btn-outline-dark"><i class="bi bi-file-earmark-check me-1"></i>Reçu caution PDF</a>
+                    }
+                    <a asp-controller="Retour" asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-list me-1"></i>Liste des retours</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

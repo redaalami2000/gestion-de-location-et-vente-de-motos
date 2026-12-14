@@ -1,0 +1,96 @@
+@model GestionMotos.ViewModels.Dashboard.DashboardViewModel
+@{
+    ViewData["Title"] = "Tableau de bord";
+    ViewData["Subtitle"] = "Vue d'ensemble de l'activité - " + (ViewData["PeriodeLabel"] ?? "");
+}
+<div class="page-card mb-3"><div class="page-card-body">
+    <div class="d-flex gap-2 flex-wrap align-items-end">
+        <a asp-action="Index" asp-route-periode="jour" class="btn @(Model.Periode=="jour"?"btn-primary":"btn-outline-primary")">Aujourd'hui</a>
+        <a asp-action="Index" asp-route-periode="semaine" class="btn @(Model.Periode=="semaine"?"btn-primary":"btn-outline-primary")">Semaine</a>
+        <a asp-action="Index" asp-route-periode="mois" class="btn @(Model.Periode=="mois"?"btn-primary":"btn-outline-primary")">Mois</a>
+        <a asp-action="Index" asp-route-periode="annee" class="btn @(Model.Periode=="annee"?"btn-primary":"btn-outline-primary")">Année</a>
+        <a asp-action="Index" asp-route-periode="tout" class="btn @(Model.Periode=="tout"?"btn-primary":"btn-outline-primary")">Tout</a>
+        <form method="get" class="d-flex gap-2 align-items-end ms-auto flex-wrap">
+            <input type="hidden" name="periode" value="perso" />
+            <div><label class="form-label mb-1 small">Du</label><input type="date" name="du" class="form-control form-control-sm" /></div>
+            <div><label class="form-label mb-1 small">Au</label><input type="date" name="au" class="form-control form-control-sm" /></div>
+            <button class="btn btn-sm btn-navy" type="submit">Filtrer</button>
+        </form>
+    </div>
+</div></div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3"><div class="stat-card"><div class="d-flex justify-content-between align-items-start"><div><div class="stat-label">Motos</div><div class="stat-value">@Model.TotalMotos</div><div class="stat-meta">@Model.MotosDisponibles dispo / @Model.MotosEnMaintenance maintenance</div></div><div class="stat-icon blue"><i class="bi bi-bicycle"></i></div></div></div></div>
+    <div class="col-md-6 col-xl-3"><div class="stat-card"><div class="d-flex justify-content-between align-items-start"><div><div class="stat-label">Clients</div><div class="stat-value">@Model.TotalClients</div><div class="stat-meta">Clients actifs</div></div><div class="stat-icon green"><i class="bi bi-people-fill"></i></div></div></div></div>
+    <div class="col-md-6 col-xl-3"><div class="stat-card"><div class="d-flex justify-content-between align-items-start"><div><div class="stat-label">Locations</div><div class="stat-value">@Model.LocationsEnCours</div><div class="stat-meta">@Model.LocationsEnRetard en retard / @Model.ReservationsEnAttente rés. en attente</div></div><div class="stat-icon orange"><i class="bi bi-key-fill"></i></div></div></div></div>
+    <div class="col-md-6 col-xl-3"><div class="stat-card"><div class="d-flex justify-content-between align-items-start"><div><div class="stat-label">Motos vendues</div><div class="stat-value">@Model.MotosVendues</div><div class="stat-meta">Total parc vendu</div></div><div class="stat-icon navy"><i class="bi bi-receipt-cutoff"></i></div></div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3"><div class="stat-card"><div class="stat-label">CA ventes (@(ViewData["PeriodeLabel"]))</div><div class="stat-value text-money">@Model.ChiffreAffairesVentes.ToString("N2") DH</div></div></div>
+    <div class="col-md-6 col-xl-3"><div class="stat-card"><div class="stat-label">CA locations (@(ViewData["PeriodeLabel"]))</div><div class="stat-value text-money">@Model.ChiffreAffairesLocations.ToString("N2") DH</div></div></div>
+    <div class="col-md-6 col-xl-3"><div class="stat-card"><div class="stat-label">Total encaissé</div><div class="stat-value text-money text-success">@Model.TotalEncaisse.ToString("N2") DH</div><div class="stat-meta">Paiements validés</div></div></div>
+    <div class="col-md-6 col-xl-3"><div class="stat-card"><div class="stat-label">Résultat net</div><div class="stat-value text-money @(Model.ResultatNet >= 0 ? "text-success" : "text-danger")">@Model.ResultatNet.ToString("N2") DH</div><div class="stat-meta">Dépenses: @Model.TotalDepenses.ToString("N2") DH</div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="page-card h-100">
+            <div class="page-card-header"><h2><i class="bi bi-bar-chart-line me-2 text-primary"></i>Encaissements vs Dépenses (6 derniers mois)</h2></div>
+            <div class="page-card-body"><canvas id="chartFinance" height="120"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="page-card h-100">
+            <div class="page-card-header"><h2><i class="bi bi-lightning-charge me-2 text-primary"></i>Raccourcis</h2></div>
+            <div class="page-card-body d-grid gap-2">
+                <a asp-controller="Reservation" asp-action="Create" class="btn btn-outline-primary"><i class="bi bi-calendar-plus me-1"></i>Nouvelle réservation</a>
+                <a asp-controller="Location" asp-action="Create" class="btn btn-outline-primary"><i class="bi bi-key me-1"></i>Nouvelle location</a>
+                <a asp-controller="Vente" asp-action="Create" class="btn btn-outline-primary"><i class="bi bi-receipt me-1"></i>Nouvelle vente</a>
+                <a asp-controller="Paiement" asp-action="Create" class="btn btn-outline-primary"><i class="bi bi-cash-coin me-1"></i>Nouveau paiement</a>
+                <a asp-controller="Facture" asp-action="Index" class="btn btn-outline-dark"><i class="bi bi-file-earmark-pdf me-1"></i>Documents / Rapports</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="page-card h-100">
+            <div class="page-card-header"><h2><i class="bi bi-cash-stack me-2 text-primary"></i>Derniers paiements</h2></div>
+            <div class="table-responsive"><table class="table table-app mb-0"><thead><tr><th>Source</th><th>Client</th><th>Date</th><th>Montant</th></tr></thead><tbody>
+            @if(!Model.DerniersPaiements.Any()){<tr><td colspan="4" class="text-muted p-3">Aucun paiement.</td></tr>}
+            else{ foreach(var p in Model.DerniersPaiements){ <tr><td>@p.Titre <span class="badge-status badge-soft-info ms-1">@p.Badge</span></td><td>@p.SousTitre</td><td>@p.Date</td><td class="text-money">@p.Montant</td></tr> } }
+            </tbody></table></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="page-card h-100">
+            <div class="page-card-header"><h2><i class="bi bi-key me-2 text-primary"></i>Dernières locations</h2></div>
+            <div class="table-responsive"><table class="table table-app mb-0"><thead><tr><th>Client</th><th>Moto</th><th>Date</th><th>Montant</th><th>Statut</th></tr></thead><tbody>
+            @if(!Model.DernieresLocations.Any()){<tr><td colspan="5" class="text-muted p-3">Aucune location.</td></tr>}
+            else{ foreach(var l in Model.DernieresLocations){ <tr><td>@l.Titre</td><td>@l.SousTitre</td><td>@l.Date</td><td class="text-money">@l.Montant</td><td><span class="badge-status @l.BadgeClass">@l.Badge</span></td></tr> } }
+            </tbody></table></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ChartLabels));
+        const paiements = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ChartPaiements));
+        const depenses = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ChartDepenses));
+        new Chart(document.getElementById('chartFinance'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    { label: 'Encaissements (DH)', data: paiements, backgroundColor: 'rgba(25,135,84,0.6)' },
+                    { label: 'Dépenses (DH)', data: depenses, backgroundColor: 'rgba(220,53,69,0.5)' }
+                ]
+            },
+            options: { responsive: true, scales: { y: { beginAtZero: true } } }
+        });
+    </script>
+}
