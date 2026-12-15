@@ -70,6 +70,16 @@ public class VenteController : Controller
     [Authorize(Roles = "Administrateur,Gestionnaire")]
     [HttpPost]
     [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Confirmer(int id)
+    {
+        var (success, error) = await _venteService.ConfirmerAsync(id);
+        TempData[success ? "Success" : "Error"] = success ? "Vente confirmée." : (error ?? "Erreur lors de la confirmation.");
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [Authorize(Roles = "Administrateur,Gestionnaire")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Annuler(int id)
     {
         var (success, error) = await _venteService.AnnulerAsync(id);

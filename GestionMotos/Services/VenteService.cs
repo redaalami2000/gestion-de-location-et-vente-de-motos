@@ -78,8 +78,8 @@ public class VenteService : IVenteService
             var locationActive = await _context.Locations.AnyAsync(l => l.IdMoto == model.IdMoto && (l.Statut == StatutLocation.EnCours || l.Statut == StatutLocation.EnRetard));
             if (locationActive) { await tx.RollbackAsync(); return (false, "Impossible de vendre une moto actuellement en location.", null); }
 
-            var venteExistante = await _context.Ventes.AnyAsync(v => v.IdMoto == model.IdMoto && v.Statut == StatutVente.Confirmee);
-            if (venteExistante) { await tx.RollbackAsync(); return (false, "Une vente confirmée existe déjà pour cette moto.", null); }
+            var venteExistante = await _context.Ventes.AnyAsync(v => v.IdMoto == model.IdMoto && (v.Statut == StatutVente.Confirmee || v.Statut == StatutVente.EnAttente));
+            if (venteExistante) { await tx.RollbackAsync(); return (false, "Une vente confirmée/en attente existe déjà pour cette moto.", null); }
 
             var prix = model.PrixInitial > 0 ? model.PrixInitial : moto.PrixVente;
             var remise = model.Remise < 0 ? 0 : model.Remise;
@@ -120,6 +120,82 @@ public class VenteService : IVenteService
             await tx.RollbackAsync();
             _logger.LogError(ex, "Erreur inattendue lors de la création de la vente");
             return (false, "Une erreur inattendue est survenue lors de l'enregistrement de la vente.", null);
+        }
+    }
+
+    public async Task<(bool Success, string? Error, int? VenteId)> CreateDemandeClientAsync(int idClient, int idMoto, string? note)
+    {
+        await using var tx = await _context.Database.BeginTransactionAsync();
+        try
+        {
+            var client = await _context.Clients.FirstOrDefaultAsync(c => c.IdClient == idClient);
+            if (client == null || client.EstArchive) { await tx.RollbackAsync(); return (false, "Client introuvable ou archivé.", null); }
+
+            var moto = await _context.Motos.FirstOrDefaultAsync(m => m.IdMoto == idMoto);
+            if (moto == null || moto.EstArchive) { await tx.RollbackAsync(); return (false, "Moto introuvable ou archivée.", null); }
+            if (moto.EstVendue) { await tx.RollbackAsync(); return (false, "Cette moto est déjà vendue.", null); }
+            if (!moto.DisponibleVente) { await tx.RollbackAsync(); return (false, "Cette moto n'est pas disponible à la vente.", null); }
+
+            var locationActive = await _context.Locations.AnyAsync(l => l.IdMoto == idMoto && (l.Statut == StatutLocation.EnCours || l.Statut == StatutLocation.EnRetard));
+            if (locationActive) { await tx.RollbackAsync(); return (false, "Impossible d'acheter une moto actuellement en location.", null); }
+
+            var venteExistante = await _context.Ventes.AnyAsync(v => v.IdMoto == idMoto && (v.Statut == StatutVente.Confirmee || v.Statut == StatutVente.EnAttente));
+            if (venteExistante) { await tx.RollbackAsync(); return (false, "Une demande/vente existe déjà pour cette moto.", null); }
+
+            var vente = new Models.Vente
+            {
+                IdClient = idClient,
+                IdMoto = idMoto,
+                DateVente = DateTime.Today,
+                PrixInitial = moto.PrixVente,
+                Remise = 0,
+                MontantFinal = moto.PrixVente,
+                Statut = StatutVente.EnAttente
+            };
+
+            _context.Ventes.Add(vente);
+            await _context.SaveChangesAsync();
+            await tx.CommitAsync();
+            return (true, null, vente.IdVente);
+        }
+        catch (Exception ex)
+        {
+            await tx.RollbackAsync();
+            _logger.LogError(ex, "Erreur création demande d'achat client");
+            return (false, "Impossible d'enregistrer la demande d'achat.", null);
+        }
+    }
+
+    public async Task<(bool Success, string? Error)> ConfirmerAsync(int id)
+    {
+        await using var tx = await _context.Database.BeginTransactionAsync();
+        try
+        {
+            var vente = await _context.Ventes.Include(v => v.Moto).FirstOrDefaultAsync(v => v.IdVente == id);
+            if (vente == null) { await tx.RollbackAsync(); return (false, "Vente introuvable."); }
+            if (vente.Statut == StatutVente.Confirmee) { await tx.RollbackAsync(); return (true, null); }
+            if (vente.Statut == StatutVente.Annulee) { await tx.RollbackAsync(); return (false, "Impossible de confirmer une vente annulée."); }
+            if (vente.Moto == null) { await tx.RollbackAsync(); return (false, "Moto introuvable."); }
+            if (vente.Moto.EstVendue) { await tx.RollbackAsync(); return (false, "Cette moto est déjà vendue."); }
+
+            var locationActive = await _context.Locations.AnyAsync(l => l.IdMoto == vente.IdMoto && (l.Statut == StatutLocation.EnCours || l.Statut == StatutLocation.EnRetard));
+            if (locationActive) { await tx.RollbackAsync(); return (false, "Impossible de confirmer: moto actuellement en location."); }
+
+            vente.Statut = StatutVente.Confirmee;
+            vente.Moto.EstVendue = true;
+            vente.Moto.DisponibleVente = false;
+            vente.Moto.DisponibleLocation = false;
+            vente.Moto.StatutTechnique = StatutTechnique.Indisponible;
+
+            await _context.SaveChangesAsync();
+            await tx.CommitAsync();
+            return (true, null);
+        }
+        catch (Exception ex)
+        {
+            await tx.RollbackAsync();
+            _logger.LogError(ex, "Erreur confirmation vente {Id}", id);
+            return (false, "Une erreur est survenue lors de la confirmation de la vente.");
         }
     }
 

@@ -5,6 +5,7 @@
     ViewData["Subtitle"] = "Gestion des ventes de motos";
     string StatutBadge(StatutVente s) => s switch {
         StatutVente.Confirmee => "badge-soft-success",
+        StatutVente.EnAttente => "badge-soft-warning",
         StatutVente.Annulee => "badge-soft-danger",
         _ => "badge-soft-secondary"
     };

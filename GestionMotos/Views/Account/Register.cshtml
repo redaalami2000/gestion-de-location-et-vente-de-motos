@@ -1,0 +1,63 @@
+@model GestionMotos.ViewModels.Account.RegisterClientViewModel
+@{
+    Layout = "_LayoutPortail";
+    ViewData["Title"] = "Créer un compte client";
+}
+<div class="container py-5" style="max-width:760px;">
+    <div class="bg-white border rounded-4 p-4 p-md-5">
+        <h1 class="fw-bold mb-1">Créer un compte client</h1>
+        <p class="text-muted mb-4">Créez votre compte pour réserver, louer ou acheter une moto.</p>
+
+        <form asp-action="Register" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Prenom" class="form-label"></label>
+                    <input asp-for="Prenom" class="form-control" />
+                    <span asp-validation-for="Prenom" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Nom" class="form-label"></label>
+                    <input asp-for="Nom" class="form-control" />
+                    <span asp-validation-for="Nom" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Telephone" class="form-label"></label>
+                    <input asp-for="Telephone" class="form-control" />
+                    <span asp-validation-for="Telephone" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="CIN" class="form-label"></label>
+                    <input asp-for="CIN" class="form-control" />
+                    <span asp-validation-for="CIN" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Adresse" class="form-label"></label>
+                    <input asp-for="Adresse" class="form-control" />
+                    <span asp-validation-for="Adresse" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ConfirmPassword" class="form-label"></label>
+                    <input asp-for="ConfirmPassword" class="form-control" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-navy btn-lg">Créer mon compte</button>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary btn-lg">J'ai déjà un compte</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

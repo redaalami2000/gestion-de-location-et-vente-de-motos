@@ -8,7 +8,13 @@ public class HomeController : Controller
 {
     public IActionResult Index()
     {
-        return View();
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            if (User.IsInRole("Client") && !User.IsInRole("Administrateur") && !User.IsInRole("Gestionnaire") && !User.IsInRole("Caissier"))
+                return RedirectToAction("Index", "Portail");
+            return RedirectToAction("Index", "Dashboard");
+        }
+        return RedirectToAction("Index", "Portail");
     }
 
     public IActionResult Privacy()

@@ -25,3 +25,5 @@ GestionMotos/appsettings.*.local.json
 
 ## Temp
 *.tmp
+
+.openidea/

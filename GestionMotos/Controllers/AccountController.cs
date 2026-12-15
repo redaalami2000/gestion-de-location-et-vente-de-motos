@@ -33,10 +33,14 @@ public class AccountController : Controller
 
     [AllowAnonymous]
     [HttpGet]
-    public IActionResult Login(string? returnUrl = null)
+    public async Task<IActionResult> Login(string? returnUrl = null)
     {
         if (User.Identity?.IsAuthenticated == true)
+        {
+            if (User.IsInRole("Client") && !User.IsInRole("Administrateur") && !User.IsInRole("Gestionnaire") && !User.IsInRole("Caissier"))
+                return RedirectToAction("Index", "Portail");
             return RedirectToAction("Index", "Dashboard");
+        }
 
         return View(new LoginViewModel { ReturnUrl = returnUrl });
     }
@@ -63,6 +67,10 @@ public class AccountController : Controller
             if (!string.IsNullOrWhiteSpace(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
                 return Redirect(model.ReturnUrl);
 
+            var roles = await _userManager.GetRolesAsync(user);
+            if (roles.Contains("Client") && !roles.Contains("Administrateur") && !roles.Contains("Gestionnaire") && !roles.Contains("Caissier"))
+                return RedirectToAction("Index", "Portail");
+
             return RedirectToAction("Index", "Dashboard");
         }
 
@@ -83,6 +91,70 @@ public class AccountController : Controller
     {
         await _signInManager.SignOutAsync();
         return RedirectToAction(nameof(Login));
+    }
+
+    [AllowAnonymous]
+    [HttpGet]
+    public IActionResult Register()
+    {
+        if (User.Identity?.IsAuthenticated == true) return RedirectToAction("Index", "Portail");
+        return View(new RegisterClientViewModel());
+    }
+
+    [AllowAnonymous]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Register(RegisterClientViewModel model)
+    {
+        if (!ModelState.IsValid) return View(model);
+        var existing = await _userManager.FindByEmailAsync(model.Email);
+        if (existing != null)
+        {
+            ModelState.AddModelError(nameof(model.Email), "Un compte avec cet e-mail existe déjà.");
+            return View(model);
+        }
+
+        var user = new ApplicationUser
+        {
+            UserName = model.Email.Trim(),
+            Email = model.Email.Trim(),
+            NomComplet = (model.Prenom + " " + model.Nom).Trim(),
+            PhoneNumber = model.Telephone?.Trim(),
+            Actif = true,
+            EmailConfirmed = true,
+            DateCreation = DateTime.UtcNow
+        };
+
+        var result = await _userManager.CreateAsync(user, model.Password);
+        if (!result.Succeeded)
+        {
+            foreach (var e in result.Errors) ModelState.AddModelError(string.Empty, e.Description);
+            return View(model);
+        }
+
+        if (!await _roleManager.RoleExistsAsync("Client"))
+            await _roleManager.CreateAsync(new IdentityRole("Client"));
+        await _userManager.AddToRoleAsync(user, "Client");
+
+        var cin = string.IsNullOrWhiteSpace(model.CIN) ? ("WEB-" + Guid.NewGuid().ToString("N")[..8].ToUpper()) : model.CIN.Trim().ToUpperInvariant();
+        var cinExists = await _context.Clients.AnyAsync(c => c.CIN.ToUpper() == cin);
+        if (cinExists) cin = cin + "-" + Guid.NewGuid().ToString("N")[..4].ToUpper();
+
+        _context.Clients.Add(new Client
+        {
+            Nom = model.Nom.Trim(),
+            Prenom = model.Prenom.Trim(),
+            CIN = cin,
+            Telephone = (model.Telephone ?? "0000000000").Trim(),
+            Email = model.Email.Trim(),
+            Adresse = model.Adresse?.Trim(),
+            DateInscription = DateTime.Now,
+            EstArchive = false
+        });
+        await _context.SaveChangesAsync();
+
+        await _signInManager.SignInAsync(user, isPersistent: false);
+        return RedirectToAction("Index", "Portail");
     }
 
     [HttpGet]

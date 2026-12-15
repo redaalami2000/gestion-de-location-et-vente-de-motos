@@ -1,4 +1,4 @@
-namespace GestionMotos.Models;
+﻿namespace GestionMotos.Models;
 
 public enum StatutTechnique
 {
@@ -27,7 +27,8 @@ public enum StatutLocation
 public enum StatutVente
 {
     Confirmee = 0,
-    Annulee = 1
+    Annulee = 1,
+    EnAttente = 2
 }
 
 public enum ModePaiement

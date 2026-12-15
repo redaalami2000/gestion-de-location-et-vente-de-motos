@@ -1,0 +1,81 @@
+@using GestionMotos.Models
+@{
+    Layout = "_LayoutPortail";
+    ViewData["Title"] = "Mes demandes";
+    var reservations = ViewBag.Reservations as List<Reservation> ?? new();
+    var locations = ViewBag.Locations as List<Location> ?? new();
+    var ventes = ViewBag.Ventes as List<Vente> ?? new();
+    var client = ViewBag.Client as Client;
+}
+<div class="container py-5">
+    <div class="mb-4">
+        <p class="text-muted mb-1">Espace client</p>
+        <h1 class="fw-bold mb-0">Mes demandes</h1>
+        @if (client != null) { <div class="text-muted">@client.Prenom @client.Nom — @client.Email</div> }
+    </div>
+
+    <div class="bg-white border rounded-4 mb-4">
+        <div class="p-3 border-bottom"><h2 class="h5 mb-0 fw-bold"><i class="bi bi-calendar-check me-2 text-primary"></i>Mes réservations / demandes de location</h2></div>
+        <div class="table-responsive">
+            <table class="table table-app mb-0">
+                <thead><tr><th>#</th><th>Moto</th><th>Début</th><th>Fin</th><th>Montant estimé</th><th>Statut</th></tr></thead>
+                <tbody>
+                @if (!reservations.Any()) { <tr><td colspan="6" class="text-center text-muted py-4">Aucune réservation.</td></tr> }
+                else { foreach (var r in reservations) {
+                    <tr>
+                        <td>#@r.IdReservation</td>
+                        <td>@(r.Moto?.NomComplet ?? "-")</td>
+                        <td>@r.DateDebut.ToString("dd/MM/yyyy")</td>
+                        <td>@r.DateFin.ToString("dd/MM/yyyy")</td>
+                        <td>@r.MontantEstime.ToString("N2") DH</td>
+                        <td><span class="badge-status badge-soft-primary">@r.Statut</span></td>
+                    </tr>
+                } }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="bg-white border rounded-4 mb-4">
+        <div class="p-3 border-bottom"><h2 class="h5 mb-0 fw-bold"><i class="bi bi-key me-2 text-primary"></i>Mes locations</h2></div>
+        <div class="table-responsive">
+            <table class="table table-app mb-0">
+                <thead><tr><th>#</th><th>Moto</th><th>Départ</th><th>Retour prévu</th><th>Montant</th><th>Statut</th></tr></thead>
+                <tbody>
+                @if (!locations.Any()) { <tr><td colspan="6" class="text-center text-muted py-4">Aucune location.</td></tr> }
+                else { foreach (var l in locations) {
+                    <tr>
+                        <td>#@l.IdLocation</td>
+                        <td>@(l.Moto?.NomComplet ?? "-")</td>
+                        <td>@l.DateLocation.ToString("dd/MM/yyyy")</td>
+                        <td>@l.DateRetourPrevue.ToString("dd/MM/yyyy")</td>
+                        <td>@l.MontantTotal.ToString("N2") DH</td>
+                        <td><span class="badge-status badge-soft-primary">@l.Statut</span></td>
+                    </tr>
+                } }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="bg-white border rounded-4">
+        <div class="p-3 border-bottom"><h2 class="h5 mb-0 fw-bold"><i class="bi bi-bag-check me-2 text-primary"></i>Mes achats</h2></div>
+        <div class="table-responsive">
+            <table class="table table-app mb-0">
+                <thead><tr><th>#</th><th>Moto</th><th>Date</th><th>Montant</th><th>Statut</th></tr></thead>
+                <tbody>
+                @if (!ventes.Any()) { <tr><td colspan="5" class="text-center text-muted py-4">Aucune demande d'achat.</td></tr> }
+                else { foreach (var v in ventes) {
+                    <tr>
+                        <td>#@v.IdVente</td>
+                        <td>@(v.Moto?.NomComplet ?? "-")</td>
+                        <td>@v.DateVente.ToString("dd/MM/yyyy")</td>
+                        <td>@v.MontantFinal.ToString("N2") DH</td>
+                        <td><span class="badge-status @(v.Statut==StatutVente.Confirmee?"badge-soft-success":v.Statut==StatutVente.EnAttente?"badge-soft-warning":"badge-soft-danger")">@v.Statut</span></td>
+                    </tr>
+                } }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

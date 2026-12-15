@@ -1,0 +1,95 @@
+@model GestionMotos.Models.Moto
+@using GestionMotos.Models
+@{
+    Layout = "_LayoutPortail";
+    ViewData["Title"] = Model.NomComplet;
+    bool canRent = Model.DisponibleLocation && Model.StatutTechnique == StatutTechnique.Disponible && !Model.EstVendue;
+    bool canBuy = Model.DisponibleVente && Model.StatutTechnique != StatutTechnique.Indisponible && !Model.EstVendue;
+}
+
+<div class="container py-5">
+    <a asp-action="Index" class="btn btn-outline-secondary mb-4"><i class="bi bi-arrow-left me-1"></i>Retour au catalogue</a>
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="bg-white border rounded-4 overflow-hidden">
+                @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
+                {
+                    <img src="@Model.ImagePath" alt="@Model.NomComplet" style="width:100%;max-height:460px;object-fit:cover;" />
+                }
+                else
+                {
+                    <div class="d-flex align-items-center justify-content-center text-muted" style="height:360px;background:#eef2f7;font-size:4rem;"><i class="bi bi-bicycle"></i></div>
+                }
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="bg-white border rounded-4 p-4 h-100">
+                <p class="text-muted mb-1 fw-semibold">Moto</p>
+                <h1 class="fw-bold mb-2" style="font-size:2rem;">@Model.Marque @Model.Modele</h1>
+                <div class="d-flex gap-2 flex-wrap mb-3">
+                    @if (canRent) { <span class="pill ok">Disponible à la location</span> }
+                    @if (canBuy) { <span class="pill ok">Disponible à la vente</span> }
+                    @if (Model.StatutTechnique == StatutTechnique.EnMaintenance) { <span class="pill no">En maintenance</span> }
+                    @if (Model.EstVendue) { <span class="pill no">Vendue</span> }
+                </div>
+
+                <div class="row g-2 mb-4 small">
+                    <div class="col-6"><span class="text-muted">Année</span><div class="fw-semibold">@Model.Annee</div></div>
+                    <div class="col-6"><span class="text-muted">Cylindrée</span><div class="fw-semibold">@Model.Cylindree cm³</div></div>
+                    <div class="col-6"><span class="text-muted">Couleur</span><div class="fw-semibold">@(Model.Couleur ?? "-")</div></div>
+                    <div class="col-6"><span class="text-muted">Kilométrage</span><div class="fw-semibold">@Model.Kilometrage.ToString("N0") km</div></div>
+                </div>
+
+                <div class="border rounded-3 p-3 mb-3 bg-light">
+                    @if (canBuy)
+                    {
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="text-muted">Prix de vente</span>
+                            <span class="fs-4 fw-bold">@Model.PrixVente.ToString("N0") DH</span>
+                        </div>
+                    }
+                    @if (canRent)
+                    {
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="text-muted">Location / jour</span>
+                            <span class="fw-bold">@Model.PrixLocationJour.ToString("N0") DH</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted">Caution</span>
+                            <span class="fw-semibold">@Model.Caution.ToString("N0") DH</span>
+                        </div>
+                    }
+                </div>
+
+                @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Client"))
+                {
+                    <div class="d-grid gap-2">
+                        @if (canRent)
+                        {
+                            <a asp-action="Reserver" asp-route-id="@Model.IdMoto" class="btn btn-outline-primary btn-lg"><i class="bi bi-calendar-check me-1"></i>Réserver</a>
+                            <a asp-action="Louer" asp-route-id="@Model.IdMoto" class="btn btn-navy btn-lg"><i class="bi bi-key me-1"></i>Demander une location</a>
+                        }
+                        @if (canBuy)
+                        {
+                            <form asp-action="Acheter" asp-route-id="@Model.IdMoto" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-success btn-lg w-100" onclick="return confirm('Confirmer votre demande d\'achat pour cette moto ?');"><i class="bi bi-bag-check me-1"></i>Acheter maintenant</button>
+                            </form>
+                        }
+                    </div>
+                }
+                else if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="alert alert-info mb-0">Connecté en tant que personnel. Utilisez l'espace back-office pour gérer les opérations.</div>
+                }
+                else
+                {
+                    <div class="d-grid gap-2">
+                        <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@($"/Portail/Details/{Model.IdMoto}")" class="btn btn-navy btn-lg">Se connecter pour réserver / louer / acheter</a>
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-outline-secondary">Créer un compte client</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

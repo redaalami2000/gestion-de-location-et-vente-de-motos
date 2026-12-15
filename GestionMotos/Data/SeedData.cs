@@ -5,7 +5,7 @@ namespace GestionMotos.Data;
 
 public static class SeedData
 {
-    public static readonly string[] Roles = ["Administrateur", "Gestionnaire", "Caissier"];
+    public static readonly string[] Roles = ["Administrateur", "Gestionnaire", "Caissier", "Client"];
 
     public static async Task InitialiserAsync(IServiceProvider services, IConfiguration configuration)
     {

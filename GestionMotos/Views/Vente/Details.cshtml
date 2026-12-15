@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = $"Vente #{Model.IdVente}";
     ViewData["Subtitle"] = "Détails de la vente";
-    string badge = Model.Statut == StatutVente.Confirmee ? "badge-soft-success" : "badge-soft-danger";
+    string badge = Model.Statut == StatutVente.Confirmee ? "badge-soft-success" : Model.Statut == StatutVente.EnAttente ? "badge-soft-warning" : "badge-soft-danger";
 }
 <div class="d-flex gap-2 mb-3 flex-wrap">
     <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
@@ -12,11 +12,18 @@
         <a asp-controller="Paiement" asp-action="Create" asp-route-venteId="@Model.IdVente" class="btn btn-primary"><i class="bi bi-cash-coin me-1"></i>Enregistrer un paiement</a>
     }
     <a asp-controller="Facture" asp-action="GenererVente" asp-route-id="@Model.IdVente" class="btn btn-outline-dark"><i class="bi bi-file-earmark-pdf me-1"></i>Facture PDF</a>
-    @if (Model.Statut == StatutVente.Confirmee && (User.IsInRole("Administrateur") || User.IsInRole("Gestionnaire")))
+    @if (Model.Statut == StatutVente.EnAttente && (User.IsInRole("Administrateur") || User.IsInRole("Gestionnaire")))
     {
-        <form asp-action="Annuler" asp-route-id="@Model.IdVente" method="post" class="d-inline" onsubmit="return confirm('Annuler cette vente ? La moto sera remise disponible si possible.');">
+        <form asp-action="Confirmer" asp-route-id="@Model.IdVente" method="post" class="d-inline" onsubmit="return confirm('Confirmer cette demande d'achat ? La moto sera marquée comme vendue.');">
             @Html.AntiForgeryToken()
-            <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-circle me-1"></i>Annuler la vente</button>
+            <button type="submit" class="btn btn-success"><i class="bi bi-check-circle me-1"></i>Confirmer la vente</button>
+        </form>
+    }
+    @if ((Model.Statut == StatutVente.Confirmee || Model.Statut == StatutVente.EnAttente) && (User.IsInRole("Administrateur") || User.IsInRole("Gestionnaire")))
+    {
+        <form asp-action="Annuler" asp-route-id="@Model.IdVente" method="post" class="d-inline" onsubmit="return confirm('Annuler cette vente/demande ?');">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-circle me-1"></i>Annuler</button>
         </form>
     }
 </div>

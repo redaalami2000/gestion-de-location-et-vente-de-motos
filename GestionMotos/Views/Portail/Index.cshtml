@@ -1,0 +1,98 @@
+@model List<GestionMotos.Models.Moto>
+@using GestionMotos.Models
+@{
+    Layout = "_LayoutPortail";
+    ViewData["Title"] = "Catalogue";
+    string? q = ViewBag.Recherche as string;
+    string? dispo = ViewBag.Dispo as string;
+}
+
+<section class="portal-hero">
+    <div class="container">
+        <span class="eyebrow"><i class="bi bi-stars me-1"></i>Location & Vente de motos</span>
+        <h1>Trouvez la moto<br />qui vous correspond</h1>
+        <p>Réservez, louez ou achetez directement en ligne. Une expérience simple, rapide et transparente.</p>
+        <div class="d-flex gap-2 mt-4 flex-wrap">
+            <a href="#catalogue" class="btn btn-light btn-lg">Voir le catalogue</a>
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <a asp-controller="Account" asp-action="Register" class="btn btn-outline-light btn-lg">Créer un compte client</a>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="py-5" id="catalogue">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <p class="text-muted mb-1 fw-semibold">Notre flotte</p>
+                <h2 class="section-title mb-0">Catalogue des motos</h2>
+            </div>
+            <form method="get" class="d-flex gap-2 flex-wrap">
+                <input type="text" name="q" value="@q" class="form-control" placeholder="Marque, modèle..." style="min-width:220px" />
+                <select name="dispo" class="form-select" style="min-width:180px">
+                    <option value="">Toutes</option>
+                    <option value="location" selected="@(dispo=="location")">Disponibles à la location</option>
+                    <option value="vente" selected="@(dispo=="vente")">Disponibles à la vente</option>
+                </select>
+                <button class="btn btn-navy" type="submit"><i class="bi bi-search me-1"></i>Filtrer</button>
+            </form>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-search" style="font-size:2.5rem"></i>
+                <div class="mt-2">Aucune moto trouvée.</div>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var m in Model)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="moto-card">
+                            <div class="thumb">
+                                @if (!string.IsNullOrWhiteSpace(m.ImagePath))
+                                {
+                                    <img src="@m.ImagePath" alt="@m.NomComplet" />
+                                }
+                                else
+                                {
+                                    <div class="ph"><i class="bi bi-bicycle"></i></div>
+                                }
+                            </div>
+                            <div class="body">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <div>
+                                        <div class="fw-bold fs-5">@m.Marque @m.Modele</div>
+                                        <div class="text-muted small">@m.Annee • @m.Cylindree cm³ @(m.Couleur != null ? "• " + m.Couleur : "")</div>
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-2 flex-wrap mb-3">
+                                    @if (m.DisponibleLocation && m.StatutTechnique == StatutTechnique.Disponible)
+                                    { <span class="pill ok">Location</span> }
+                                    @if (m.DisponibleVente && m.StatutTechnique != StatutTechnique.Indisponible)
+                                    { <span class="pill ok">Vente</span> }
+                                    @if (m.StatutTechnique == StatutTechnique.EnMaintenance)
+                                    { <span class="pill no">En maintenance</span> }
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end gap-2">
+                                    <div>
+                                        @if (m.DisponibleVente)
+                                        { <div class="price">@m.PrixVente.ToString("N0") DH <small>/ vente</small></div> }
+                                        @if (m.DisponibleLocation)
+                                        { <div class="text-muted small">@m.PrixLocationJour.ToString("N0") DH / jour</div> }
+                                    </div>
+                                    <a asp-action="Details" asp-route-id="@m.IdMoto" class="btn btn-navy btn-sm">Voir <i class="bi bi-arrow-right ms-1"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

@@ -57,7 +57,10 @@
                 </button>
             </form>
 
-            <p class="text-center text-muted small mt-4 mb-0">© @DateTime.Now.Year GestionMotos — Application de gestion</p>
+                        <p class="text-center text-muted small mt-4 mb-0">
+                Pas de compte client ? <a asp-action="Register">Créer un compte</a><br />
+                <a asp-controller="Portail" asp-action="Index">Voir le catalogue</a>
+            </p>
         </div>
     </div>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
